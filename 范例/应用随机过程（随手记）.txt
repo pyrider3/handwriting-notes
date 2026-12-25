@@ -1,0 +1,285 @@
+随机过程就是一族r.v. $\{X_t,t\in T\}$，$t$当成时间。$T=\{0,1,2,\ldots\}$离散，$T=[0,\infty)$连续
+$X_t(\omega)$：$t$固定 → 一个r.v.；$\omega$固定 → 一条==轨道==（曲线）
+eg. 抛硬币 $X_i=\pm1$，$P(X_i=1)=p$，$S_n=X_1+\cdots+X_n$ 随机游动
+[图:乙01]
+  $ES_n=n(p-q)$
+  $\Var S_n=4npq$
+  $\Var X_i=1-(p-q)^2=4pq$
+[图完]
+回到0：$P(S_{2n}=0)=\binom{2n}{n}/4^n\approx\frac{1}{\sqrt{\pi n}}$（$p=\frac12$，Stirling）。10步：$\frac{252}{1024}\approx0.25$
+均值函数 $m(t)=EX_t$，协方差函数 $C(s,t)=EX_sX_t-m(s)m(t)$
+eg. $X_t=A+Bt$，$A,B$独立$N(0,1)$
+$$m(t)=0,\quad C(s,t)=1+st,\quad \Var X_t=1+t^2$$ // ← 方差在变，不平稳
+!! 宽平稳：① ~~均~~$m(t)$=常数  ② $C(s,t)$只看$t-s$
+严平稳：整个有限维分布平移不变。 严+二阶矩存在 ⇒ 宽。 反过来==不行==（高斯的可以）
+eg1. 白噪声 $\varepsilon_n$：$E=0$，方差$\sigma^2$，互不相关 √
+eg2. $X_n=\varepsilon_n+\theta\varepsilon_{n-1}$
+$$C(0)=(1+\theta^2)\sigma^2,\ C(1)=\theta\sigma^2,\ C(k)=0\ (k\ge2)$$
+eg3. $X_n=aX_{n-1}+\varepsilon_n$，$|a|<1$
+$$C(k)=\frac{\sigma^2a^{|k|}}{1-a^2}$$ // 指数衰减，$|a|\ge1$就炸了
+遍历：一条轨道的时间平均 = 总体平均，$\frac1N\sum_{n=1}^{N}X_n\to m$（均方）。$C(k)\to0$就够了
+!! 只知道每个时刻的分布不够！ eg. $X_n$ i.i.d. $N(0,1)$ 和 $X_n\equiv X\sim N(0,1)$，单看一个时刻一模一样，一个乱跳，一个是横线
+所以要看$(X_{t_1},\ldots,X_{t_n})$的联合分布（有限维分布族）
+eg. $X_t=A\cos\omega t+B\sin\omega t$，$A,B$不相关，均值0，方差都是$\sigma^2$
+$$C(s,t)=\sigma^2(\cos\omega s\cos\omega t+\sin\omega s\sin\omega t)=\sigma^2\cos\omega(t-s)$$ // 宽平稳 √
+如果只有一项$A\cos\omega t$：方差$\sigma^2\cos^2\omega t$随$t$变，就==不==平稳了
+eg. 三点平均 $Y_n=\frac13(\varepsilon_{n-1}+\varepsilon_n+\varepsilon_{n+1})$，数一下重叠几个：
+$$C(0)=\frac{3\sigma^2}{9},\ C(1)=\frac{2\sigma^2}{9},\ C(2)=\frac{\sigma^2}{9},\ C(k)=0\ (k\ge3)$$
+相关系数 $\rho(k)=C(k)/C(0)$。 上面eg3 就是 $\rho(k)=a^{|k|}$，$a>0$慢慢降，$a<0$正负交替
+[图:乙02]
+eg. $a=\frac12,\sigma^2=3$：$C(0)=3/(1-\frac14)=4$，$C(1)=2$，$C(2)=1$
+推$C(k)$：两边乘$X_{n-k}$取期望，$EX_{n-k}\varepsilon_n=0$（以后的噪声和以前没关系）⇒ $C(k)=aC(k-1)$
+独立增量（$X_0=0$）⇒ $C(s,t)=\Var X_{\min(s,t)}$，因为重叠的部分才有贡献。随机游动：$C(m,n)=4pq\min(m,n)$
+不遍历的例子：$X_n\equiv X$。平稳，但时间平均永远是$X$自己，不会变成$EX$
+预测：知道$X_n$，下一步最好猜$aX_n$，误差方差$\sigma^2$；往后$k$步猜$a^kX_n$，误差$\sigma^2\frac{1-a^{2k}}{1-a^2}$，越远越没用
+   eg. $a=\frac12,\sigma^2=3$，现在$X_n=6$：下一步猜3，三步后猜0.75，误差方差 $3\to3.94\to4$（封顶就是$C(0)$）
+高斯过程：任意几个时刻合起来都是正态。知道$m(t)$和$C(s,t)$就全知道了 ⇒ 宽平稳=严平稳
+---
+条件期望  $E(X|Y)$是$Y$的函数，还是个r.v.！
+△ $$E[E(X|Y)]=EX$$ 框 // 先分情况，再平均
+$$\Var X=E\Var(X|Y)+\Var E(X|Y)$$
+性质：$E(g(Y)X|Y)=g(Y)E(X|Y)$，知道的当常数提出来；  $X,Y$独立 ⇒ $E(X|Y)=EX$
+eg. 掷骰子得$N$，再抛$N$次硬币，正面数$X$。$X|N\sim B(N,\frac12)$
+$$EX=E\frac N2=\frac74,\quad\Var X=E\frac N4+\Var\frac N2=\frac78+\frac14\cdot\frac{35}{12}=\frac{77}{48}$$
+eg. 一直抛到出现正面，次数$X$：$EX=p\cdot1+(1-p)(1+EX)$ ⇒ $EX=1/p$
+eg. 均匀硬币，抛到==连续两个正面==。$a$：从头开始，$b$：已经有1个正面
+$$\begin{cases}a=1+\frac12b+\frac12a\\b=1+\frac12\cdot0+\frac12a\end{cases}\ \Rightarrow\ a=6,\ b=4$$ // 平均6次
+> （正反：平均4次，不一样！）
+套路：看==第一步==，列方程。后面全是这个
+> （再看一遍）
+推广：连续$n$个正面平均要 $a_n=2a_{n-1}+2$ ⇒ 2, 6, 14, 30,... $=2^{n+1}-2$
+   为什么“正反”只要4次：等“正正”时出了反就全白费；等“正反”时已经有正，再出正也还留着一个正
+eg. 甲乙轮流投篮，甲先，命中率0.5和0.6，先中的赢。甲赢的概率$x$：
+$$x=0.5+0.5\times0.4x\Rightarrow x=\frac{0.5}{0.8}=0.625$$ // 两个都没中 = 重新开始
+eg. 一直掷骰子到出现6。平均6次；中间掷出1的个数：前面平均5次不是6，每次是1的概率$\frac15$ ⇒ 平均1个
+eg. 长1的棍子随机折断留左边，再随机折一次留左边，长度$Z$。$Z|X\sim U(0,X)$
+$$EZ=\frac12EX=\frac14,\quad\Var Z=E\frac{X^2}{12}+\Var\frac X2=\frac{1}{36}+\frac{1}{48}=\frac{7}{144}$$
+拿概率取条件也行：$P(A)=\int P(A|X=x)f(x)dx$
+!! eg. $X\sim Exp(\lambda_1),Y\sim Exp(\lambda_2)$：$P(X<Y)=\int_0^{\infty}e^{-\lambda_2x}\lambda_1e^{-\lambda_1x}dx=\frac{\lambda_1}{\lambda_1+\lambda_2}$   后面一直用
+eg. 硬币的$p$自己也是随机的，$p\sim U(0,1)$，抛$n$次正面数$X$：
+$$P(X=k)=\int_0^1\binom nkp^k(1-p)^{n-k}dp=\frac{1}{n+1}$$ // 0到$n$全都一样！
+指示变量：eg. $n$个人乱拿帽子，拿对的人数$X=\sum I_i$，$EI_i=\frac1n$ ⇒ $EX=1$，和$n$没关系。不独立也能加
+   $\Var X=n\cdot\frac1n(1-\frac1n)+n(n-1)[\frac{1}{n(n-1)}-\frac{1}{n^2}]=1$  也是1
+---
+两个工具：矩母函数$\phi(t)=Ee^{tX}$，$\phi'(0)=EX$，$\phi''(0)=EX^2$。独立相加 = 相乘
+母函数（取值0,1,2,...）$g(s)=Es^X=\sum_kp_ks^k$，$g(0)=P(X=0)$，$g'(1)=EX$，$g''(1)=EX(X-1)$
+$P(\lambda)$：$g(s)=e^{\lambda(s-1)}$。  $B(n,p)$：$(q+ps)^n$。  几何（从1开始）：$\frac{ps}{1-qs}$
+!! 随机个数相加：$S=X_1+\cdots+X_N$ ⇒ $g_S(s)=g_N(g_X(s))$，套进去
+eg. $N\sim P(\lambda)$个人，每人以概率$p$留下：$g_X=q+ps$
+$$g(s)=e^{\lambda(q+ps-1)}=e^{\lambda p(s-1)}\Rightarrow P(\lambda p)$$ // 还是Poisson！
+不等式：$X\ge0$，$P(X\ge a)\le EX/a$；  $P(|X-\mu|\ge a)\le\sigma^2/a^2$
+eg. $X\sim P(100)$，$P(X\ge120)$：第一个给0.83，第二个给0.25，真的只有0.028。很松但是什么都不用知道
+!! 为什么要条件期望：用$Y$猜$X$，$E(X-g(Y))^2$最小的$g$就是$E(X|Y)$
+eg. 两个正态，相关系数$\rho$：$E(Y|X=x)=\mu_2+\rho\frac{\sigma_2}{\sigma_1}(x-\mu_1)$，$\Var(Y|X)=\sigma_2^2(1-\rho^2)$
+   父亲儿子身高都是均值175、标准差6，$\rho=0.5$。父亲187 ⇒ 儿子平均181，标准差$6\sqrt{0.75}\approx5.2$（往中间回）
+---
+Poisson过程 $N_t$：$[0,t]$里来了几个。独立增量，$N_{t+s}-N_s\sim P(\lambda t)$，不会两个一起来
+$$P(N_t=k)=e^{-\lambda t}\frac{(\lambda t)^k}{k!},\quad EN_t=\Var N_t=\lambda t$$ 框
+等价：相邻两个的间隔 i.i.d. $\sim Exp(\lambda)$，∵ $P(\text{间隔}>t)=P(N_t=0)=e^{-\lambda t}$
+第$n$个的时刻$S_n\sim\Gamma(n,\lambda)$，$ES_n=n/\lambda$。  $S_n\le t$ ⇔ $N_t\ge n$
+无记忆：$P(X>s+t|X>s)=P(X>t)$
+eg. 公交间隔指数，平均10min。已经等了5min，还要等平均~~5~~10min（！！白等了）
+eg. 电话$\lambda=3$个/min
+   2min没有电话：$e^{-6}\approx0.0025$
+   1min至少2个：$1-e^{-3}-3e^{-3}\approx0.80$
+   第3个电话平均什么时候来：$3/\lambda=1$min
+!! ==拆== 顾客$\lambda=10$/h，每人30%的概率买东西 ⇒ 买的 $\lambda=3$，不买的 $\lambda=7$，两个过程~=独立=~（很神奇）
+   1h没人买东西：$e^{-3}\approx0.05$
+==合== 独立的加起来，$\lambda$相加。$\lambda_1$的先来的概率 $\frac{\lambda_1}{\lambda_1+\lambda_2}$
+eg. 两个窗口，A办完平均4min，B平均6min（都指数），同时开始
+   先办完一个：$\frac{1}{1/4+1/6}=2.4$min， 是A的概率 $\frac{1/4}{1/4+1/6}=0.6$
+   两个都办完：$2.4+0.6\times6+0.4\times4=7.6$min （剩下那个重新算，无记忆）
+已知$[0,t]$来了$n$个 ⇒ 时刻就像往$[0,t]$里均匀扔$n$个点再排序
+$$N_s|N_t=n\ \sim\ B(n,\frac st),\quad s<t$$ 框
+eg. 1h来了5个，前20min恰好2个：$\binom52(\frac13)^2(\frac23)^3=\frac{80}{243}\approx0.33$
+$\lambda$随时间变：$\Lambda(t)=\int_0^t\lambda(s)ds$，$N_t\sim P(\Lambda(t))$。 eg. $\lambda(t)=2t$，$P(N_2=0)=e^{-4}\approx0.018$
+!! 复合：$X_t=\sum_{i=1}^{N_t}Y_i$，$EX_t=\lambda tEY$，$\Var X_t=\lambda tE(Y^2)$  ← 是$E(Y^2)$==不是==$\Var Y$
+eg. 保险 每天$\lambda=5$笔，每笔均值2000、标准差1000，30天：
+$$E=150\times2000=3\times10^5,\quad\Var=150\times(1000^2+2000^2)=7.5\times10^8$$ // 标准差≈2.7万
+为什么是Poisson：把$[0,t]$切成$n$段，每段来1个的概率$\lambda t/n$ ⇒ $B(n,\frac{\lambda t}{n})$，$n\to\infty$
+$$\binom nk\left(\frac{\lambda t}{n}\right)^k\left(1-\frac{\lambda t}{n}\right)^{n-k}\to\frac{(\lambda t)^k}{k!}e^{-\lambda t}$$ // $n$大$p$小都能这么近似
+eg. 一页平均0.5个错字，一页至少一个错：$1-e^{-0.5}\approx0.39$；10页都没错：$e^{-5}\approx0.007$
+eg. 书店$\lambda=6$/h，第1h来了4个，前2h一共10个的概率 = 第2h来6个 = $e^{-6}\frac{6^6}{6!}\approx0.16$（那4个没用）
+eg. 足球 A队$\lambda=1.5$个/场，B队1个/场，独立
+   0:0  $e^{-2.5}\approx0.08$；  第一个球是A进的 $\frac{1.5}{2.5}=0.6$
+   平局 $\sum_ke^{-2.5}\frac{1.5^k}{(k!)^2}\approx0.26$；  前3个球A至少占2个：$0.6^3+3\times0.6^2\times0.4\approx0.65$
+△ 每个球独立地“问一下是谁的”，变成抛硬币
+[图:乙03]
+eg. 过马路：车$\lambda=6$辆/min，过去要10s，等到一个够大的空当，平均等多久$w$？看第一辆车：
+$$w=\int_0^T(x+w)\lambda e^{-\lambda x}dx\ \Rightarrow\ w=\frac{e^{\lambda T}-1-\lambda T}{\lambda}$$
+   $\lambda T=1$：$w=\frac{e-2}{6}\approx0.12$min≈7s。 如果走得慢要20s：$\frac{e^2-3}{6}\approx0.73$min≈44s！
+指数的几个小结论
+   $n$个灯泡串联（坏一个就完）：$Exp(n\lambda)$，平均$\frac{1}{n\lambda}$
+   并联（全坏才完）：$\frac1\lambda(1+\frac12+\cdots+\frac1n)$。一个平均1000h，3个并联≈1833h，串联≈333h
+eg. 去银行，两个窗口都有人在办，没人排队，速度一样。你最后一个走的概率 $\frac12$（轮到你时，剩下那个人和你重新比）
+   你平均待多久：$\frac{1}{2\mu}+\frac1\mu$
+$n$个均匀点排序后第$k$个平均在 $\frac{k}{n+1}t$。 eg. 1h来了3个，平均在15, 30, 45min
+eg. 电报信号：$X_t=\pm1$，按Poisson($\lambda$)的时刻翻转。$X_sX_{s+t}=1$ ⇔ 翻了偶数次
+$$EX_sX_{s+t}=\sum_ke^{-\lambda t}\frac{(-\lambda t)^k}{k!}=e^{-2\lambda t}$$ // 只看$t$，宽平稳，又是指数衰减
+eg. 逛商场：来人$\lambda=20$/h，每人独立逛一段时间，分布$G$，平均1.5h
+$$\text{时刻}t\text{还在的人数}\sim P\left(\lambda\int_0^t[1-G(y)]dy\right)\to P(20\times1.5)=P(30)$$
+   只和平均有关，和$G$长什么样没关系（又是拆：$s$时刻来的人以$1-G(t-s)$的概率还在）
+eg. 食堂 11点到12点$\lambda(t)$从0直线涨到300/h，12点到13点一直300/h：总人数$P(150+300)=P(450)$
+   来的人超过500：$1-\Phi(\frac{50}{\sqrt{450}})=1-\Phi(2.36)\approx0.009$
+eg. 一批一批来：$\lambda=4$批/h，每批1人或2人各一半：$E=4\times1.5=6$，$\Var=4\times\frac{1+4}{2}=10$，比6大（成堆来更不稳定）
+平面上也有：面积$A$里的点数$\sim P(\lambda A)$。 到最近一个点的距离$R$：
+$$P(R>r)=e^{-\lambda\pi r^2},\quad ER=\int_0^{\infty}e^{-\lambda\pi r^2}dr=\frac{1}{2\sqrt\lambda}$$ // 半径$r$的圆里没有点
+   eg. 每平方公里4棵树，最近的平均0.25公里
+估计$\lambda$：$\hat\lambda=N_t/t$，标准差$\sqrt{\lambda/t}$。 eg. 2h来了36个 ⇒ $18\pm3$。想误差减半要看4倍时间
+电脑模拟：$U\sim U(0,1)$，间隔$=-\frac{\ln U}{\lambda}$，一个一个加上去
+eg. 两个人抢答，甲$\lambda_1=2$乙$\lambda_2=1$，先抢到2题的赢。每题是甲的概率$\frac23$：
+$$P(\text{甲赢})=\left(\frac23\right)^2+2\left(\frac23\right)^2\frac13=\frac{20}{27}\approx0.74$$ // 最多3题
+---
+更新过程：间隔换成一般分布$F$（不一定指数），均值$\mu$
+$$\frac{N_t}{t}\to\frac1\mu,\quad m(t)=EN_t=F(t)+\int_0^tm(t-x)dF(x)$$ // 第一步！
+eg. 机器平均工作8天，坏了平均修2天 ⇒ 长期看工作的比例 $\frac{8}{8+2}=0.8$
+带奖励：长期单位时间赚 = 一圈赚的/一圈的时间。 eg. 出租车一单平均15min赚20元，等客平均5min ⇒ 60元/h
+等车悖论：随便一个时刻去车站，平均要等 $\frac{E(X^2)}{2\mu}$ 而不是 $\frac\mu2$，~~短~~长间隔更容易被撞上
+   指数：$\frac{2/\lambda^2}{2/\lambda}=\frac1\lambda$ 和上面对上了；  间隔固定：$\frac\mu2$
+间隔的“撞上的那个”平均长度是 $E(X^2)/\mu$，比$\mu$大。 剩余时间的密度 $\frac{1-F(x)}{\mu}$
+eg. 间隔$U(0,10)$：$\mu=5$，$EX^2=\frac{100}{3}$ ⇒ 撞上的平均6.67，平均还要等3.33（不是2.5）
+eg. 公交一半间隔5min一半15min：$\mu=10$，$EX^2=125$ ⇒ 等6.25min
+△ 抽样时也这样：问学生“你们班几个人”，大班的学生多，平均下来比真的平均班大
+离散的更新方程更好算。 eg. 间隔是1或2，各一半。$u_n$=$n$这个时刻正好有更新的概率
+$$u_n=\frac12u_{n-1}+\frac12u_{n-2}:\quad1,\ \frac12,\ \frac34,\ \frac58,\ \frac{11}{16},\ldots\to\frac23=\frac1\mu$$
+   $m(4)=\frac12+\frac34+\frac58+\frac{11}{16}\approx2.56$，粗略估计$\frac{4}{1.5}\approx2.67$
+[图:乙04]
+个数也有中心极限定理：$N_t\approx N(\frac t\mu,\frac{\sigma^2t}{\mu^3})$。 eg. $\mu=2,\sigma=1,t=800$ ⇒ $N(400,10^2)$，$P(N_t>420)\approx0.023$
+!! Wald：$N$是“看着前面决定停”的，$E(X_1+\cdots+X_N)=EN\cdot EX$。 eg. 掷到6为止，点数总和平均$6\times3.5=21$
+eg. 收费停车位只有1个，车来$\lambda=6$/h，每辆平均停20min，有车就开走。一圈 = 停 + 等下一辆 = 20+10 min
+   占用率$\frac{20}{30}=\frac23$；能停进去的车占 $\frac{1}{1+2}=\frac13$
+eg. 计数器每记一次就锁$\tau$秒，锁的时候来的都丢。一圈$\tau+\frac1\lambda$ ⇒ 每秒记 $\frac{\lambda}{1+\lambda\tau}$
+   $\lambda=100,\tau=0.005$：只记到66.7，丢了$\frac13$。 反过来知道记录值能算出真的$\lambda$
+eg. 灯泡寿命$U(0,2)$年，坏了临时换花5，没坏提前换花2，用到$T$就换：
+$$\frac{5\cdot\frac T2+2(1-\frac T2)}{T-T^2/4}=\frac{2+1.5T}{T-T^2/4}$$ // 一圈的钱/一圈的时间
+   求导 $0.375T^2+T-2=0$ ⇒ $T=\frac43$年，每年花4.5；等坏了再换每年花5
+   指数寿命的话提前换没意义（无记忆，旧的和新的一样）
+eg. 班车攒够$n$个人就开：来人$\lambda$，开一趟花$K$，每人每小时等待算$c$元。第一个人等最久，最后一个不用等
+$$\frac{K+c\cdot\frac{n(n-1)}{2\lambda}}{n/\lambda}=\frac{K\lambda}{n}+\frac{c(n-1)}{2}\ \Rightarrow\ n\approx\sqrt{\frac{2K\lambda}{c}}$$
+   $\lambda=30$/h，$K=60$，$c=4$：$n=30$，大概1h一班，每小时花$60+58=118$元
+第一个间隔和后面的不一样也没关系（延迟更新），长期结果都一样
+---
+Markov链  明天只看今天，和以前没关系
+$$P(X_{n+1}=j|X_n=i,\text{以前的})=P(X_{n+1}=j|X_n=i)=p_{ij}$$
+$P=(p_{ij})$ ==行==和=1，走$n$步就是$P^n$
+eg. 手机品牌A,B，每次换机：
+[图:乙05]
+$$P=\begin{pmatrix}0.8&0.2\\0.1&0.9\end{pmatrix}$$
+ A两次后还是A：$0.8^2+0.2\times0.1=0.66$
+[图完]
+长期：$\pi=\pi P$，$\sum\pi_i=1$。 $0.2\pi_A=0.1\pi_B$ ⇒ $\pi=(\frac13,\frac23)$
+A换到B平均要 $1/0.2=5$次， A回到A平均：$1+0.2\times10=3=1/\pi_A$ √
+常返：一定会回来 $f_{ii}=1$ ⇔ $\sum_nP^n_{ii}=\infty$；瞬过：有可能再也不回来
+周期：能回来的步数的~~最小公~~最大公约数。互通的状态一起常返/一起瞬过，周期也一样
+eg. 画图最快
+[图:乙06]
+$\{1,2\}$ 出不去 常返，2有自环 ⇒ 非周期； $\{4,5\}$ 常返，周期2； $\{3\}$ 走了就回不来，瞬过
+吸收：$Q$=瞬过状态之间的那块，$N=(I-Q)^{-1}$，$N_{ij}$=从$i$出发在$j$平均待几步
+eg. 0,1,2,3上对称走，碰到0或3停
+$$Q=\begin{pmatrix}0&1/2\\1/2&0\end{pmatrix},\quad N=\begin{pmatrix}4/3&2/3\\2/3&4/3\end{pmatrix}$$ // 从1出发平均2步停
+   从1出发停在0：$\frac43\cdot\frac12=\frac23$，停在3：$\frac23\cdot\frac12=\frac13$
+!! 不可约+非周期+正常返 ⇒ $P^n_{ij}\to\pi_j$，和从哪出发无关，$\pi_j=1/$平均回来时间
+周期的话$P^n$不收敛（一直跳），但$\pi$还是有的
+偷懒：如果 $\pi_ip_{ij}=\pi_jp_{ji}$ 对所有$i,j$成立（可逆），那$\pi$就是平稳分布
+eg. 图上随机走，每次等可能选一个邻居 ⇒ $\pi_i=\frac{\text{度数}_i}{2\times\text{边数}}$
+eg. Ehrenfest 两个盒子$N$个球，每次随机挑一个换盒子 ⇒ $\pi_i=\binom Ni/2^N$，就是~~泊松~~二项分布
+eg. 集卡 5种，每次等可能一种，集齐平均 $5(1+\frac12+\frac13+\frac14+\frac15)\approx11.4$次  ← 最后一张最难
+分支过程：每人生$k$个的概率$p_k$，$\varphi(s)=\sum_kp_ks^k$，$m=\varphi'(1)$平均生几个
+$$\text{灭绝概率}\ q=\varphi(q)\ \text{在[0,1]里最小的根}$$ 框
+$m\le1$必灭绝（除了$p_1=1$）。 eg. $p_0=\frac15,p_2=\frac45$：$4q^2-5q+1=0$，$q=\frac14$或1，取$\frac14$
+是不是Markov链？ i.i.d.的最大值$M_n=\max(X_1,\ldots,X_n)$ 是；  $\varepsilon_n+\varepsilon_{n-1}$ 一般不是；  随机游动的最大值 不是（还要知道现在在哪）
+△ 不是的话，把需要记住的都塞进状态里，就又是了
+eg. 晚上 学习1 玩2 睡觉3
+$$P=\begin{pmatrix}0.5&0.3&0.2\\0.2&0.6&0.2\\0.3&0.3&0.4\end{pmatrix}\ \begin{cases}0.5\pi_1=0.2\pi_2+0.3\pi_3\\0.4\pi_2=0.3\pi_1+0.3\pi_3\\\pi_1+\pi_2+\pi_3=1\end{cases}$$ // 流出=流入
+   $\pi=\frac{1}{28}(9,12,7)$，平均每$\frac{28}{9}\approx3.1$次回到学习一次
+   从学习到第一次睡觉平均几步？1和2去3的概率都是0.2，不用解方程，几何分布，5步
+eg. 网球平分（deuce），每分赢的概率$p=0.6$，要连赢两分
+$$x=p^2+2pqx\Rightarrow x=\frac{p^2}{p^2+q^2}=\frac{0.36}{0.52}\approx0.69$$
+   还要打几分：$T=2+2pqT$ ⇒ $T=\frac{2}{0.52}\approx3.8$
+eg. 蚂蚁在正方体上沿棱乱走，走到对面的顶点平均几步？8个点太多，按==距离==合并成4个状态
+[图:乙07]
+$$h_3=1+h_2,\quad h_2=1+\frac13h_3+\frac23h_1,\quad h_1=1+\frac23h_2\ \Rightarrow\ 10,9,7$$
+   验证：回到出发点平均$1+7=8$步，正好 $1/\pi=8$（对称，$\pi$全是$\frac18$） √
+eg. 国际象棋的马从角上出发乱跳，平均几步回来？度数总和336，角上度数2 ⇒ $336/2=168$步。周期2（每步换颜色）
+输光：有4元，想到10元，每局1元。公平：$P=0.4$，平均$4\times6=24$局
+   $p=0.49$：$r=\frac{0.51}{0.49}$，$P=\frac{r^4-1}{r^{10}-1}\approx0.35$。 如果是40元想到100元，还是0.49：$\approx0.07$！！ 小劣势玩久了很可怕
+   推：$x_i=px_{i+1}+qx_{i-1}$，猜$x_i=r^i$，$pr^2-r+q=0$，$r=1$或$\frac qp$，再凑边界
+一直走的随机游动：$p\ne\frac12$时回得来的概率是$1-|p-q|$。 $p=0.6$：0.8，平均回来$\frac{0.8}{0.2}=4$次就再也不回了
+一维二维对称的必回来（但平均时间$\infty$），三维只有0.34   “醉汉能回家，喝醉的鸟不能”
+   $P^{2n}_{0\,0}$：一维$\sim\frac{1}{\sqrt{\pi n}}$，二维$\sim\frac{1}{\pi n}$，加起来都发散；三维$\sim n^{-3/2}$，收敛
+eg. 0处有墙，右走$p$左走$q$，$p<q$，在0想左走就停住。细致平衡 $\pi_ip=\pi_{i+1}q$
+$$\pi_i=(1-r)r^i,\ r=\frac pq,\quad p=0.4:\ r=\frac23,\ \pi_0=\frac13,\ \text{平均位置}\ \frac{r}{1-r}=2$$
+eg. 网页排名：A链到B,C，B链到C，C链到A。随机点链接：$\pi=(0.4,0.2,0.4)$，C和A并列第一
+   真的用的时候每步有15%的概率随便跳一个网页，这样一定不可约、非周期
+eg. 小店的货：每天卖0,1,2个的概率0.3,0.4,0.3。晚上卖空了就补到2个。早上的存货是1或2
+$$P=\begin{pmatrix}0.3&0.7\\0.4&0.6\end{pmatrix},\ \pi=\left(\frac{4}{11},\frac{7}{11}\right),\quad\text{不够卖}\ \frac{4}{11}\times0.3\approx0.11$$
+!! 反过来用：想要某个$\pi$，造一条链让它收敛到$\pi$（MCMC）。从$i$随便提议一个$j$，以概率$\min(1,\frac{\pi_j}{\pi_i})$接受，不接受就留在原地
+   eg. 三个状态想要$\pi=(\frac16,\frac26,\frac36)$，提议另外两个各$\frac12$：$p_{12}=\frac12$，$p_{21}=\frac12\cdot\frac12=\frac14$，$\pi_1p_{12}=\pi_2p_{21}=\frac{1}{12}$ √
+   只要知道比值$\pi_j/\pi_i$，不用算总和，这就是好处
+分支过程再补：$EX_n=m^n$。$m<1$时一共出现过多少人：$1+m+m^2+\cdots=\frac{1}{1-m}$，$m=0.8$就是5个
+eg. $p_k=qp^k$（几何）：$\varphi(s)=\frac{q}{1-ps}$，$\varphi(s)=s$的根是1和$\frac qp$。$p=0.6$：灭绝$\frac23$；一开始3个人：$(\frac23)^3\approx0.30$
+收敛有多快：看$P$的第二大特征值。手机那个是1和0.7，差距按$0.7^n$缩小，换10次以后只差$0.7^{10}\approx0.03$
+eg. 洗牌：每次把最上面一张随便插到一个位置，$n$张。最下面那张慢慢升到顶，再插一次就完全乱了
+   平均次数 $n(1+\frac12+\cdots+\frac1n)$，又是集卡那个式子，52张约236次。（普通的交错洗7次左右就够）
+eg. 基因：一共$N$个，每代从上一代==有放回==地抽$N$个，现在有$i$个是A型
+   $X_{n+1}\sim B(N,\frac{X_n}{N})$，平均值一直是$i$，最后不是全A就是全没 ⇒ $P(\text{全变成A})=\frac iN$
+   没有任何优势，光靠运气也会只剩一种
+---
+连续时间：在$i$待一段$Exp(q_i)$，然后按概率$q_{ij}/q_i$跳到$j$。 $Q$矩阵==行和0==，对角线$-q_i$
+     （$q_{ij}$是速率不是概率，可以>1）
+$P'(t)=P(t)Q=QP(t)$，平稳：$\pi Q=0$（流进=流出）
+eg. 理发店1个师傅，最多容纳3人，来人$\lambda=2$/h，理发$\mu=3$/h
+[图:乙08]
+$$2\pi_0=3\pi_1,\ 2\pi_1=3\pi_2,\ 2\pi_2=3\pi_3\ \Rightarrow\ \pi=\frac{1}{65}(27,18,12,8)$$
+客满进不去的概率 $\frac{8}{65}\approx0.12$，平均人数 $\frac{18+24+24}{65}\approx1.02$
+实际进店的 $2\times\frac{57}{65}\approx1.75$/h， Little：$L=\lambda W$ ⇒ $W\approx0.58$h（$\lambda$用实际进来的！）
+服务台无限多 M/M/∞：$\pi_n=e^{-\rho}\rho^n/n!$，又是Poisson。 eg. 每min来3个电话，每个打2min ⇒ 平均6条线在用
+不限人数的M/M/1：$\rho=\lambda/\mu<1$，$\pi_n=(1-\rho)\rho^n$，$L=\frac{\rho}{1-\rho}$，$\rho$接近1就爆了
+   $\mu=5$：$\lambda=4$时$L=4$，$\lambda=4.5$时$L=9$，只多了一点点人队伍就翻倍
+加一个师傅会怎样？2个人在理的时候速率是6
+$$\pi_1=\frac23\pi_0,\ \pi_2=\frac13\pi_1,\ \pi_3=\frac13\pi_2\ \Rightarrow\ \pi=\frac{1}{53}(27,18,6,2)$$
+   进不去的只剩$\frac{2}{53}\approx0.04$，每小时多接$2(\frac{8}{65}-\frac{2}{53})\approx0.17$个人，不一定划算
+回到1个师傅：从空到第一次满（3个人）平均多久？还是看第一步
+$$h_0=\frac12+h_1,\ h_1=\frac15+\frac25h_2+\frac35h_0,\ h_2=\frac15+\frac35h_1\Rightarrow h_0=4.125\text{h}$$
+△ 每步的时间是$\frac{1}{q_i}$，往哪走是$\frac{q_{ij}}{q_i}$，其他和离散一样
+小$h$里：$P(X_{t+h}=j|X_t=i)=q_{ij}h+o(h)$
+Poisson过程也是：$q_{n,n+1}=\lambda$。向前方程 $p_n'=\lambda p_{n-1}-\lambda p_n$，解出来就是$e^{-\lambda t}(\lambda t)^n/n!$
+eg. 开关 开→关速率2，关→开速率3（每小时）
+$$p(t)=0.6+0.4e^{-5t}$$ // 现在开着，$t$后还开着；$t=0.2$：0.75
+   长期0.6，趋近的速度是两个速率加起来
+eg. 细菌：每个以速率$\lambda$分裂，从1个开始。$n$个的时候总速率$n\lambda$
+   到$n$个平均要 $\frac1\lambda(1+\frac12+\cdots+\frac{1}{n-1})$（和并联灯泡是同一个式子）；$EX_t=e^{\lambda t}$，$X_t$是几何分布，参数$e^{-\lambda t}$
+   $\lambda=0.5$/h，6h后平均$e^3\approx20$个；还是只有1个的概率$e^{-3}\approx0.05$
+   如果速率是$n^2$：$\sum\frac{1}{n^2}<\infty$，有限时间内就到$\infty$（爆炸）！！
+又生又死：生$n\lambda$死$n\mu$。$\lambda>\mu$时灭绝的概率$(\frac\mu\lambda)^i$，否则必灭绝。 eg. $\lambda=3,\mu=2$，2个开始：$\frac49$
+---
+排队再来几个。 记号 A/B/s：来的方式/服务的方式/几个窗口，M=指数
+eg. 奶茶店 来40/h，做50/h：$\rho=0.8$，$L=4$，$W=\frac{1}{50-40}$h=6min，排队$W_q=0.8\times6=4.8$min
+   在店里的总时间$\sim Exp(\mu-\lambda)$：超过10min的概率 $e^{-10/6}\approx0.19$
+!! 做快一点60/h：$L=2$，$W=3$min。快了20%，时间少了一半！
+[图:乙09]
+ $L=\frac{\rho}{1-\rho}$，到0.9以后
+ 基本是竖着上去的
+ 所以不能追求“一点不闲着”
+[图完]
+eg. 两个窗口各排一队（每队来40/h，做50/h）：6min。 合成一队再分到两个窗口：
+$$W=\frac{1}{\mu(1-\rho^2)}=\frac{1}{50\times0.36}\text{h}\approx3.3\text{min}$$ // 一条队好！不会一边空着一边排
+eg. 停车场$c$个位子，没有就走（不排队），$a=\lambda/\mu$
+$$\text{停不进去}\ \pi_c=\frac{a^c/c!}{1+a+\frac{a^2}{2!}+\cdots+\frac{a^c}{c!}}$$ 框
+   来6/h，平均停半小时，$a=3$：4个位子$\approx0.21$，6个位子$\approx0.05$
+   只和平均停多久有关，不一定要指数
+eg. 看到人多就不想进：有$n$个人时进来的速率$\frac{\lambda}{n+1}$ ⇒ $\pi_n=e^{-\rho}\rho^n/n!$，永远稳定，不用$\rho<1$
+来的人看到的 = 时间平均（因为来的是Poisson）。固定间隔来就不对：每人正好10min来一个，每个正好办9min，90%时间忙，但是来的人从来不用等
+!! M/M/1稳定后，==离开==的人也是Poisson($\lambda$)，$\lambda$不是$\mu$！（时间倒过来看是一样的，可逆）
+所以串联的可以分开算。 eg. 点单60/h → 取餐50/h，来40/h：
+$$L=\frac{40}{60-40}+\frac{40}{50-40}=2+4=6,\quad W=\frac{6}{40}\text{h}=9\text{min}$$ // 瓶颈在取餐
+跳的次数的比例 $\ne$ 时间的比例
+eg. 出差 A待2天去B，B待3天去A或C各一半，C待1天回B（都指数）。跳的链 $(\frac14,\frac12,\frac14)$，乘上停留时间：
+$$(0.5,\ 1.5,\ 0.25)/2.25=\left(\frac29,\frac69,\frac19\right)$$ // 三分之二的时间在B
+可逆的话更快：$\pi_iq_{ij}=\pi_jq_{ji}$。 生灭过程都可逆（左右来回的次数最多差1次）
+!! 做的时间不是指数（M/G/1）：$W_q=\frac{\lambda E(S^2)}{2(1-\rho)}$   ← 又是$E(S^2)$，和等车悖论一个道理
+   eg. 奶茶改成机器做，每杯正好1.2min：$W_q=2.4$min，是原来4.8的一半。==稳定==本身就值钱
+   反过来时间忽长忽短，平均没变，队伍也会变长
+算$P(t)=e^{Qt}$：$Q$的特征值0和$-5$（开关那个），所以是常数$+e^{-5t}$的样子。$Q$总有一个特征值0，对应的就是$\pi$
+eg. 有两种活，短的1min长的9min，同时来。先短后长：平均$\frac{1+10}{2}=5.5$；先长后短：$\frac{9+10}{2}=9.5$ ⇒ 先做短的
+排队的平均人数和时间换算永远用 $L=\lambda W$，什么分布都行，只要稳定

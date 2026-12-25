@@ -1,0 +1,317 @@
+# 第一章  预备知识与基本概念
+## §1.1  条件期望
+离散：$E[X|Y=y]=\sum_x xP\{X=x|Y=y\}$；连续：$E[X|Y=y]=\int_{-\infty}^{\infty}xf(x|y)dx$
+**注意** ：$E[X|Y=y]$是==数==（$y$的函数），而$E[X|Y]$是==随机变量==（$Y$的函数）！
+★ 性质：(1) ==全期望公式==
+$$E[X]=E[E(X|Y)]=\begin{cases}\sum_y E[X|Y=y]P\{Y=y\}\\\int E[X|Y=y]f_Y(y)dy\end{cases}$$ 框
+   (2) $E[aX+bZ|Y]=aE[X|Y]+bE[Z|Y]$   (线性)
+   (3) $E[g(Y)X|Y]=g(Y)E[X|Y]$   ← 已知的可以提出来
+   (4) $X,Y$独立时，$E[X|Y]=E[X]$
+   (5) $E[E(X|Y,Z)|Y]=E[X|Y]$   ← 塔性质，小$\sigma$代数说了算
+   (6) $\Var(X)=E[\Var(X|Y)]+\Var(E[X|Y])$
+例1 （随机和）设$X_1,X_2,\ldots$ i.i.d.，$E[X_i]=\mu$，$\Var(X_i)=\sigma^2$，$N$是与$\{X_i\}$独立的非负整数值随机变量，$S=\sum_{i=1}^{N}X_i$，求$E[S],\Var(S)$。
+解：$E[S|N=n]=E[\sum_{i=1}^{n}X_i]=n\mu$   （用到$N$与$X_i$独立）
+所以$E[S|N]=N\mu$，同理$\Var(S|N)=N\sigma^2$，于是
+$$E[S]=\mu E[N],\quad\Var(S)=\sigma^2E[N]+\mu^2\Var(N)$$ 框
+例2 （矿工脱险）矿工面前有3个门：门1走2小时到安全区；门2走3小时回到~~元~~原地；门3走5小时回到原地。每次等可能地选门，求平均脱险时间。
+解：设$T$为脱险时间，$Y$为第一次选的门，对$Y$取条件：
+$$E[T]=\frac13\cdot 2+\frac13(3+E[T])+\frac13(5+E[T])\Rightarrow E[T]=10\text{（小时）}$$
+例3 设$(X,Y)$的联合密度$f(x,y)=e^{-y},\ 0<x<y$，求$E[X|Y]$和$E[X]$。
+解：$f_Y(y)=\int_0^ye^{-y}dx=ye^{-y}$，所以$f(x|y)=\frac{e^{-y}}{ye^{-y}}=\frac1y\ (0<x<y)$，即$X|Y=y\sim U(0,y)$，
+$$E[X|Y]=\frac Y2,\quad E[X]=\frac12E[Y]=\frac12\int_0^{\infty}y^2e^{-y}dy=1$$
+## §1.2  矩母函数与常用分布
+**定义**  $\phi(t)=E[e^{tX}]$称为$X$的矩母函数。性质：① $\phi^{(n)}(0)=E[X^n]$；② 独立和$\phi_{X+Y}(t)=\phi_X(t)\phi_Y(t)$；③ 矩母函数与分布一一对应。
+有时矩母函数不存在，改用特征函数$\psi(t)=E[e^{itX}]$（总存在）。
+| 分布 | 概率/密度 | $\phi(t)$ | $E[X]$ | $\Var(X)$ |
+|---|---|---|---|---|
+| $B(n,p)$ | $\binom{n}{k}p^kq^{n-k}$ | $(pe^t+q)^n$ | $np$ | $npq$ |
+| $P(\lambda)$ | $e^{-\lambda}\lambda^k/k!$ | $e^{\lambda(e^t-1)}$ | $\lambda$ | $\lambda$ |
+| 几何$(p)$ | $pq^{k-1}$ | $\frac{pe^t}{1-qe^t}$ | $1/p$ | $q/p^2$ |
+| 指数$(\lambda)$ | $\lambda e^{-\lambda x}$ | $\frac{\lambda}{\lambda-t}$ | $1/\lambda$ | $1/\lambda^2$ |
+| $N(\mu,\sigma^2)$ | $\frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{(x-\mu)^2}{2\sigma^2}}$ | $e^{\mu t+\sigma^2t^2/2}$ | $\mu$ | $\sigma^2$ |
+★ ==指数分布的无记忆性==：$P\{X>s+t|X>s\}=P\{X>t\}=e^{-\lambda t}$ （连续型中只有它！）
+设$X_1,X_2$独立，参数为$\lambda_1,\lambda_2$的指数分布，则
+$$\min(X_1,X_2)\sim\text{指数}(\lambda_1+\lambda_2),\quad P\{X_1<X_2\}=\frac{\lambda_1}{\lambda_1+\lambda_2}$$ // 后面常用
+例4 $X\sim P(\lambda_1),Y\sim P(\lambda_2)$独立，求$X+Y$的分布，以及已知$X+Y=n$时$X$的分布。
+解：$\phi_{X+Y}(t)=e^{\lambda_1(e^t-1)}e^{\lambda_2(e^t-1)}=e^{(\lambda_1+\lambda_2)(e^t-1)}$，由一一对应知$X+Y\sim P(\lambda_1+\lambda_2)$。
+$$P\{X=k|X+Y=n\}=\frac{P\{X=k\}P\{Y=n-k\}}{P\{X+Y=n\}}=\binom nk\left(\frac{\lambda_1}{\lambda_1+\lambda_2}\right)^k\left(\frac{\lambda_2}{\lambda_1+\lambda_2}\right)^{n-k}$$
+   即二项分布$B(n,\frac{\lambda_1}{\lambda_1+\lambda_2})$。
+## §1.3  随机过程的概念
+**定义**  概率空间$(\Omega,\mathcal{F},P)$上的一族随机变量$\{X(t),t\in T\}$称为==随机过程==，$T$为参数集（指标集），$X(t)$的所有可能取值的集合$S$称为^^状态^^空间。
+两个角度：固定$t$ → 随机变量；固定$\omega$ → $t$的函数，称为==样本路径==（一次实现）。
+|  | $S$离散 | $S$连续 |
+|---|---|---|
+| $T$离散 | 马尔可夫链、分支过程 | 随机序列（时间序列） |
+| $T$连续 | 泊松过程、排队系统 | 气温变化、股票价格 |
+有限维分布族：$F_{t_1,\ldots,t_n}(x_1,\ldots,x_n)=P\{X(t_1)\le x_1,\ldots,X(t_n)\le x_n\}$，满足 ① 对称性  ② 相容性。反之满足这两条的分布族必为某一过程的有限维分布族（**Kolmogorov定理**）。
+数字特征：
+$$\begin{aligned}&\text{均值函数}\quad\mu_X(t)=E[X(t)]\\&\text{自协方差}\quad\gamma(s,t)=E[(X(s)-\mu_X(s))(X(t)-\mu_X(t))]\\&\text{自相关}\quad\ R_X(s,t)=E[X(s)X(t)]=\gamma(s,t)+\mu_X(s)\mu_X(t)\end{aligned}$$
+## §1.4  平稳过程与独立增量过程
+**严平稳**  对任意$h$和$t_1,\ldots,t_n$，$(X(t_1+h),\ldots,X(t_n+h))$与$(X(t_1),\ldots,X(t_n))$同分布。
+★ **宽平稳**  所有二阶矩存在，且 ① $E[X(t)]=\mu$为常数；② $\gamma(s,t)$只与$t-s$有关，记为$\gamma(\tau)$。
+关系：严平稳+二阶矩有限 ⇒ 宽平稳，反之不成立；对~=高斯过程=~两者等价（因为正态分布由均值和协方差完全决定）。
+例5 （随机相位正弦波）$X(t)=\cos(\omega t+\theta)$，$\theta\sim U(0,2\pi)$，验证宽平稳。
+$$E[X(t)]=\int_0^{2\pi}\cos(\omega t+\theta)\frac{1}{2\pi}d\theta=0$$
+$$\begin{aligned}R(t,t+\tau)&=E[\cos(\omega t+\theta)\cos(\omega t+\omega\tau+\theta)]\\&=\frac12E[\cos(\omega\tau)+\cos(2\omega t+\omega\tau+2\theta)]=\frac12\cos\omega\tau\end{aligned}$$ // 积化和差
+~~方差~~均值为常数，$R$只与$\tau$有关，所以是宽平稳过程。
+**独立增量**  对任意$t_1<t_2<\cdots<t_n$，$X(t_2)-X(t_1),\ldots,X(t_n)-X(t_{n-1})$相互独立。若又有$X(t+h)-X(t)$的分布只与$h$有关（与$t$无关），则称为==平稳独立增量过程==。
+最典型的例子就是泊松过程（第二章）。
+例6 $\xi_1,\xi_2,\ldots$ i.i.d.，$E[\xi_i]=0$，$\Var(\xi_i)=\sigma^2$，$S_n=\sum_{i=1}^{n}\xi_i$，问$\{S_n\}$是否宽平稳？
+解：$m<n$时，$S_n=S_m+(S_n-S_m)$，后一项与$S_m$独立，所以
+$$\gamma(m,n)=E[S_mS_n]=E[S_m^2]+E[S_m]E[S_n-S_m]=m\sigma^2$$
+与$m$有关，不只依赖$n-m$，所以==不是==宽平稳过程；但它有平稳独立增量。（两个“平稳”不是一回事！）
+
+# 第二章  泊松过程
+## §2.1  计数过程与泊松过程
+**定义1**  $N(t)$表示到时刻$t$为止发生的“事件”总数，$\{N(t),t\ge0\}$称为==计数过程==，满足：
+   ① $N(t)\ge0$且取整数值；  ② $s<t$时$N(s)\le N(t)$；
+   ③ $N(t)-N(s)$等于$(s,t]$中发生的事件~~的数~~个数。
+★★ **定义2**  计数过程$\{N(t),t\ge0\}$称为参数$\lambda\ (\lambda>0)$的==泊松过程==，若
+   (1) $N(0)=0$；  (2) 有~=独立增量=~；  (3) 对任意$s,t\ge0$，
+$$P\{N(t+s)-N(s)=n\}=e^{-\lambda t}\frac{(\lambda t)^n}{n!},\quad n=0,1,2,\ldots$$ 框
+由(3)知增量只与区间长度有关，所以有^^平稳^^增量；$E[N(t)]=\lambda t$，$\lambda$称为速率（强度）。
+**定义2'**  (1) $N(0)=0$；(2) 平稳独立增量；(3) $P\{N(h)=1\}=\lambda h+o(h)$；(4) $P\{N(h)\ge2\}=o(h)$。   （没有两个事件同时发生）
+**定理**  定义2与定义2'等价。
+证（2'⇒2）：设$P_n(t)=P\{N(t)=n\}$，$n=0$时
+$$\begin{aligned}P_0(t+h)&=P\{N(t)=0,\ N(t+h)-N(t)=0\}\\&=P_0(t)P_0(h)=P_0(t)[1-\lambda h+o(h)]\end{aligned}$$ // 独立增量+平稳
+$$\frac{P_0(t+h)-P_0(t)}{h}=-\lambda P_0(t)+\frac{o(h)}{h}\Rightarrow P_0'(t)=-\lambda P_0(t)$$
+由$P_0(0)=1$解得$P_0(t)=e^{-\lambda t}$。$n\ge1$时同样得到
+$$P_n'(t)=-\lambda P_n(t)+\lambda P_{n-1}(t)\Rightarrow\frac{d}{dt}[e^{\lambda t}P_n(t)]=\lambda e^{\lambda t}P_{n-1}(t)$$
+用归纳法即得$P_n(t)=e^{-\lambda t}(\lambda t)^n/n!$。
+## §2.2  间隔时间与到达时间
+[图:甲01]
+$X_n$：第$n-1$次到第$n$次事件的间隔时间；$T_n=\sum_{i=1}^{n}X_i$：第$n$次事件的到达时刻。
+样本路径是右连续的阶梯函数，每次跳1。
+$$\{N(t)\ge n\}\Leftrightarrow\{T_n\le t\}$$ 框
+[图完]
+★ **定理**  $X_1,X_2,\ldots$ i.i.d.，服从参数$\lambda$的指数分布，均值$1/\lambda$。
+证：$P\{X_1>t\}=P\{N(t)=0\}=e^{-\lambda t}$；
+   $P\{X_2>t|X_1=s\}=P\{N(s+t)-N(s)=0|X_1=s\}=e^{-\lambda t}$，与$s$无关，以此类推。
+**定理**  $T_n\sim\Gamma(n,\lambda)$，密度为
+$$f_{T_n}(t)=\lambda e^{-\lambda t}\frac{(\lambda t)^{n-1}}{(n-1)!},\ t\ge0;\quad E[T_n]=\frac n\lambda,\ \Var(T_n)=\frac{n}{\lambda^2}$$
+证：$P\{T_n\le t\}=P\{N(t)\ge n\}=\sum_{j=n}^{\infty}e^{-\lambda t}\frac{(\lambda t)^j}{j!}$，对$t$求导，前后项相消。
+例1 顾客按$\lambda=4$人/小时的泊松过程到达商店，9:00开门。求到9:30恰到1人，且到11:30共到5人的概率。
+解：以9:00为$t=0$，
+$$\begin{aligned}P\{N(1/2)=1,N(5/2)=5\}&=P\{N(1/2)=1\}P\{N(5/2)-N(1/2)=4\}\\&=e^{-2}\cdot2\cdot e^{-8}\frac{8^4}{4!}\approx0.0155\end{aligned}$$
+例2 某路口的交通事故服从$\lambda=1.5$起/周的泊松过程，求 (a) 两周内恰有3起的概率；(b) 第5起事故发生时刻的均值和方差；(c) 已知第一周没有事故，之后两周至少有1起的概率。
+解：(a) $P\{N(2)=3\}=e^{-3}\frac{3^3}{3!}\approx0.224$；
+   (b) $T_5\sim\Gamma(5,1.5)$，$E[T_5]=\frac{5}{1.5}\approx3.33$周，$\Var(T_5)=\frac{5}{1.5^2}\approx2.22$；
+   (c) 由独立增量，条件不起作用，$P\{N(3)-N(1)\ge1\}=1-e^{-3}\approx0.950$。
+例3 求泊松过程的协方差$\Cov(N(s),N(t)),\ s<t$。
+$$\begin{aligned}\Cov(N(s),N(t))&=\Cov(N(s),N(s)+[N(t)-N(s)])\\&=\Var(N(s))+0=\lambda s\end{aligned}$$ // 所以一般为$\lambda\min(s,t)$
+## §2.3  到达时刻的条件分布
+已知$[0,t]$内恰发生1次，则发生时刻在$[0,t]$上均匀分布：对$s\le t$，
+$$P\{T_1\le s|N(t)=1\}=\frac{P\{N(s)=1,N(t)-N(s)=0\}}{P\{N(t)=1\}}=\frac{\lambda se^{-\lambda s}e^{-\lambda(t-s)}}{\lambda te^{-\lambda t}}=\frac st$$
+★ **定理**  已知$N(t)=n$时，$(T_1,\ldots,T_n)$与$n$个独立$U(0,t)$随机变量的==顺序统计量==同分布，
+$$f(t_1,\ldots,t_n|N(t)=n)=\frac{n!}{t^n},\quad 0<t_1<\cdots<t_n<t$$ 框
+例4 乘客按速率$\lambda$的泊松过程来到车站，火车在时刻$t$开出，求$[0,t]$内到达乘客的总等待时间的期望。
+解：总等待时间$W=\sum_{i=1}^{N(t)}(t-T_i)$，设$U_i$ i.i.d. $\sim U(0,t)$，
+$$E[W|N(t)=n]=nt-E[\sum_{i=1}^{n}T_i]=nt-E[\sum_{i=1}^{n}U_i]=nt-\frac{nt}{2}=\frac{nt}{2}$$ // 排序不影响求和
+$$E[W]=\frac t2E[N(t)]=\frac{\lambda t^2}{2}$$
+例5 $s<t$，证明已知$N(t)=n$时，$N(s)\sim B(n,s/t)$。
+证：$n$个到达时刻相当于$n$个独立的$U(0,t)$，每个落在$[0,s]$中的概率为$s/t$，相互独立，所以
+$$P\{N(s)=k|N(t)=n\}=\binom nk\left(\frac st\right)^k\left(1-\frac st\right)^{n-k}$$ // 与$\lambda$无关
+   如已知一天（24小时）内到了6人，则前6小时恰到2人的概率为$\binom62(\frac14)^2(\frac34)^4=\frac{1215}{4096}\approx0.297$。
+## §2.4  泊松过程的推广
+**1. 分解与合成**  每个事件独立地以概率$p$为甲型、$1-p$为乙型，则$N_1(t),N_2(t)$是~=相互独立=~的泊松过程，速率$\lambda p$和$\lambda(1-p)$。反之独立泊松过程之和仍为泊松过程，速率相加。
+证（分解）：$N_1(t)=n,N_2(t)=m$当且仅当共发生$n+m$个事件且其中$n$个为甲型，
+$$\begin{aligned}&P\{N_1(t)=n,N_2(t)=m\}=\binom{n+m}{n}p^n(1-p)^me^{-\lambda t}\frac{(\lambda t)^{n+m}}{(n+m)!}\\&=e^{-\lambda pt}\frac{(\lambda pt)^n}{n!}\cdot e^{-\lambda(1-p)t}\frac{[\lambda(1-p)t]^m}{m!}\end{aligned}$$ // 乘积形式，故独立
+例6 进店的男、女顾客分别是速率为6人/小时、4人/小时的独立泊松过程。则总到达速率10人/小时，每位到达者是男顾客的概率为0.6，前5位中恰有3位男顾客的概率为$\binom53 0.6^30.4^2\approx0.346$。
+**2. 非齐次泊松过程**  强度$\lambda(t)$随时间变化，令$m(t)=\int_0^t\lambda(s)ds$，则
+$$P\{N(t+s)-N(t)=n\}=e^{-[m(t+s)-m(t)]}\frac{[m(t+s)-m(t)]^n}{n!}$$ 框
+有独立增量，但没有平稳增量！
+例7 设备前5年平均2.5年坏一次，后5年平均2年坏一次，求10年内只坏一次的概率。
+解：$\lambda(t)=1/2.5\ (0\le t\le5)$，$\lambda(t)=1/2\ (5<t\le10)$，$m(10)=\int_0^5\frac{1}{2.5}dt+\int_5^{10}\frac12dt=4.5$
+$$P\{N(10)=1\}=4.5e^{-4.5}\approx0.05$$
+**3. 复合泊松过程**  $X(t)=\sum_{i=1}^{N(t)}Y_i$，$Y_i$ i.i.d.且与$N(t)$独立。由第一章例1：
+$$E[X(t)]=\lambda tE[Y_1],\quad\Var[X(t)]=\lambda tE[Y_1^2]$$ 框 // 注意是二阶矩，不是方差
+应用：保险公司理赔总额、商店营业额等。
+例8 移民家庭按每周2家的泊松过程到达，每家人数为1,2,3,4的概率分别为$\frac16,\frac13,\frac13,\frac16$，求5周内移民总人数的均值和方差。
+解：$E[Y]=\frac52$，$E[Y^2]=\frac16+\frac43+3+\frac{16}{6}=\frac{43}{6}$，$\lambda t=10$，所以
+$$E[X(5)]=10\times\frac52=25,\quad\Var[X(5)]=10\times\frac{43}{6}=\frac{215}{3}\approx71.7$$
+**4. 条件泊松过程**  强度$\Lambda$本身是随机变量，$P\{N(t)=n\}=\int_0^\infty e^{-\lambda t}\frac{(\lambda t)^n}{n!}dG(\lambda)$，有平稳增量，但一般==没有==独立增量。
+
+# 第三章  更新过程
+## §3.1  定义与更新函数
+**定义**  $X_1,X_2,\ldots$是非负i.i.d.随机变量，分布$F(x)$，$F(0)<1$，$\mu=E[X_n]$。令$T_n=\sum_{i=1}^{n}X_i$，$N(t)=\sup\{n:T_n\le t\}$，称$\{N(t),t\ge0\}$为==更新过程==。
+就是把泊松过程的“指数间隔”换成一般分布。例：灯泡坏了就换新的。
+由$\{N(t)\ge n\}\Leftrightarrow\{T_n\le t\}$，记$F_n$为$F$的$n$重卷积（$T_n$的分布），则
+$$P\{N(t)=n\}=F_n(t)-F_{n+1}(t),\quad m(t)=E[N(t)]=\sum_{n=1}^{\infty}F_n(t)$$ 框
+$m(t)$称为==更新函数==，对一切$t$有$m(t)<\infty$。
+★ **更新方程**  对第一次~~到达~~更新时刻$X_1$取条件：
+$$E[N(t)|X_1=s]=\begin{cases}0,&s>t\\1+m(t-s),&s\le t\end{cases}\ \Rightarrow\ m(t)=F(t)+\int_0^tm(t-s)dF(s)$$
+一般形式$K(t)=H(t)+\int_0^tK(t-s)dF(s)$，其中$H$有界，则有唯一的有限区间上有界的解
+$$K(t)=H(t)+\int_0^tH(t-s)dm(s)$$ 框
+例1 $F$为$U(0,1)$，求$0\le t\le1$时的$m(t)$。
+解：$m(t)=t+\int_0^tm(t-s)ds=t+\int_0^tm(u)du$，求导$m'(t)=1+m(t)$，$m(0)=0$，
+   所以$m(t)=e^t-1$。  （$m(1)+1=e$：平均要2.718个之和才超过1）
+例2 设$P\{X_i=1\}=\frac13,P\{X_i=2\}=\frac23$，求$m(1),m(2),m(3)$。
+解：用$m(t)=\sum_nF_n(t)$。$m(1)=P\{X_1=1\}=\frac13$；$m(2)=1+P\{X_1=X_2=1\}=1+\frac19=\frac{10}{9}$；
+   $m(3)=1+(1-\frac49)+\frac{1}{27}=\frac{43}{27}\approx1.59$。 （$t/\mu=3/\frac53=1.8$，$t$小的时候差别还比较大）
+例3 泊松过程的更新函数：$F(t)=1-e^{-\lambda t}$，代入更新方程可验证$m(t)=\lambda t$：
+$$F(t)+\int_0^t\lambda(t-s)\lambda e^{-\lambda s}ds=1-e^{-\lambda t}+\lambda t-(1-e^{-\lambda t})=\lambda t$$
+## §3.2  极限定理
+**定理1**  以概率1有$\frac{N(t)}{t}\to\frac1\mu\ (t\to\infty)$。   $1/\mu$称为更新速率。
+证：$T_{N(t)}\le t<T_{N(t)+1}$，除以$N(t)$：
+$$\frac{T_{N(t)}}{N(t)}\le\frac{t}{N(t)}<\frac{T_{N(t)+1}}{N(t)+1}\cdot\frac{N(t)+1}{N(t)}$$ // 两边都趋于$\mu$（强大数律）
+**定理2（基本更新定理）**
+$$\lim_{t\to\infty}\frac{m(t)}{t}=\frac1\mu\quad(\mu=\infty\text{时右边为0})$$ 框
+注：不能由定理1直接两边取期望得到！（极限和期望不能随便交换） 证明要用Wald等式：
+$$E[T_{N(t)+1}]=E[X_1+\cdots+X_{N(t)+1}]=\mu[m(t)+1]$$ // $\{N(t)+1=n\}$只由$X_1,\ldots,X_n$决定
+**定理3（Blackwell）**  $F$非格点，则对$a\ge0$，$m(t+a)-m(t)\to a/\mu$。
+★ **定理4（关键更新定理）**  $F$非格点，$h$直接黎曼可积，则
+$$\lim_{t\to\infty}\int_0^th(t-s)dm(s)=\frac1\mu\int_0^\infty h(s)ds$$ 框
+**定理5（中心极限定理）**  $\Var(X_i)=\sigma^2<\infty$，则$t$很大时$N(t)$近似服从$N\left(\frac t\mu,\frac{t\sigma^2}{\mu^3}\right)$。
+例4 手电筒电池的寿命（小时）服从$U(30,60)$，坏了立即换新，则长期更换速率为$1/\mu=1/45$，即每45小时换一次。若每次还要花$U(0,1)$小时去买电池，则速率为$\frac{1}{45+0.5}=\frac{2}{91}$。
+例5 某零件寿命均值4天、标准差2天，坏了就换。问要保证400天够用的概率约为95%，应准备多少个？
+解：$N(400)$近似服从$N(100,\frac{400\times4}{64})=N(100,5^2)$，$100+1.645\times5\approx108.2$，所以准备109个左右。
+## §3.3  年龄与剩余寿命
+[图:甲02]
+$\gamma(t)=T_{N(t)+1}-t$（剩余寿命），$\delta(t)=t-T_{N(t)}$（年龄）。用关键更新定理可得
+$$\lim_{t\to\infty}P\{\gamma(t)\le x\}=\frac1\mu\int_0^x[1-F(y)]dy$$ 框
+检查悖论：包含$t$的那个区间$X_{N(t)+1}$平均比$X_1$长（长区间更容易被抽到）。
+## §3.4  更新报酬过程
+第$n$次更新得到报酬$R_n$，$(X_n,R_n)$ i.i.d.，$R(t)=\sum_{n=1}^{N(t)}R_n$，若$E|R|,E[X]<\infty$，则
+$$\frac{R(t)}{t}\to\frac{E[R]}{E[X]}=\frac{\text{一个周期的平均报酬}}{\text{一个周期的平均长度}}$$ 框
+例6 （年龄更换）机器寿命分布$F$，坏了或用到$T$年就换新的，换新费用$C_1$，若是坏了再加损失$C_2$。则长期平均费用为
+$$\frac{E[\text{一周期费用}]}{E[\text{一周期长}]}=\frac{C_1+C_2F(T)}{\int_0^T[1-F(x)]dx}$$ // 对$T$求最小值即最优策略
+   设寿命为$U(0,10)$（年），$C_1=3,C_2=0.5$（千元），则$\int_0^T[1-\frac{x}{10}]dx=T-\frac{T^2}{20}$，费用率为
+$$g(T)=\frac{3+T/20}{T-T^2/20}=\frac{60+T}{20T-T^2},\quad g'(T)=0\Rightarrow T^2+120T-1200=0$$
+   解得$T=-60+\sqrt{4800}\approx9.28$年，此时费用率约0.70千元/年。
+## §3.5  交替更新过程
+系统在“开”“关”两种状态间交替，第$n$次开、关的时间为$Z_n,Y_n$，$(Z_n,Y_n)$ i.i.d.，每次重新“开”就是一次更新。若$Z_n+Y_n$非格点且均值有限，由关键更新定理得
+$$\lim_{t\to\infty}P\{t\text{时刻系统开}\}=\frac{E[Z]}{E[Z]+E[Y]}$$ 框
+例7 机器平均运行9天后损坏，平均修理1.5天，则长期处于运行状态的概率为$\frac{9}{9+1.5}=\frac67\approx0.857$。
+剩余寿命的极限分布也可以这样推：令“一个周期的最后$x$时间”为“关”，则$P\{\gamma(t)\le x\}\to E[\min(X,x)]/\mu$，与§3.3一致。
+
+# 第四章  马尔可夫链
+## §4.1  定义与转移概率
+**定义**  $\{X_n,n=0,1,2,\ldots\}$取值于可数集$S$，若对任意$n$及状态有
+★ $$P\{X_{n+1}=j|X_n=i,X_{n-1}=i_{n-1},\ldots,X_0=i_0\}=P\{X_{n+1}=j|X_n=i\}$$ 框
+则称为==马尔可夫链==。 即：已知“现在”，“将来”与“过去”无关。 若与$n$无关，称为时齐的，记$p_{ij}=P\{X_{n+1}=j|X_n=i\}$，$P=(p_{ij})$为转移概率矩阵：
+   ① $p_{ij}\ge0$；   ② $\sum_jp_{ij}=1$（每~=行=~和为1）。
+**C-K方程**  $p_{ij}^{(m+n)}=\sum_kp_{ik}^{(m)}p_{kj}^{(n)}$，矩阵形式$P^{(n)}=P^n$。
+证：$P\{X_{m+n}=j|X_0=i\}=\sum_kP\{X_m=k|X_0=i\}P\{X_{m+n}=j|X_m=k\}$。  （中间过渡状态$k$）
+链的分布由初始分布和$P$完全确定：$P\{X_0=i_0,\ldots,X_n=i_n\}=p_{i_0}p_{i_0i_1}\cdots p_{i_{n-1}i_n}$。
+例1 （天气）状态0：有雨，1：无雨。今天有雨则明天有雨概率0.7，今天无雨则明天有雨概率0.4，求今天有雨时第4天后仍有雨的概率。
+[图:甲03]
+$$P=\begin{pmatrix}0.7&0.3\\0.4&0.6\end{pmatrix},\ P^2=\begin{pmatrix}0.61&0.39\\0.52&0.48\end{pmatrix}$$
+[图完]
+$$P^4=P^2\cdot P^2=\begin{pmatrix}0.5749&0.4251\\0.5668&0.4332\end{pmatrix}\Rightarrow p_{0\,0}^{(4)}=0.5749$$
+例2 （化为马氏链）若明天是否下雨与今天、昨天都有关：连续两天下雨则明天下雨概率0.7；今天下、昨天没下为0.5；今天没下、昨天下为0.4；两天都没下为0.2。
+解：单看一天不是马氏链，把==两天的天气==合起来作状态：0（昨雨今雨），1（昨晴今雨），2（昨雨今晴），3（昨晴今晴），则
+$$P=\begin{pmatrix}0.7&0&0.3&0\\0.5&0&0.5&0\\0&0.4&0&0.6\\0&0.2&0&0.8\end{pmatrix}$$
+   已知星期一、星期二都下雨，则星期四下雨的概率为
+$$p_{0\,0}^{(2)}+p_{01}^{(2)}=0.7^2+0.3\times0.4=0.61$$
+例3 （一般两状态链）$P=\begin{pmatrix}1-a&a\\b&1-b\end{pmatrix}$，$0<a,b<1$。由$p_{0\,0}^{(n)}=(1-a)p_{0\,0}^{(n-1)}+b(1-p_{0\,0}^{(n-1)})$递推得
+$$p_{0\,0}^{(n)}=\frac{b}{a+b}+\frac{a}{a+b}(1-a-b)^n\to\frac{b}{a+b}$$ // 指数速度收敛
+## §4.2  状态的分类
+可达$i\to j$：存在$n\ge0$使$p_{ij}^{(n)}>0$；互通$i\leftrightarrow j$：互相可达（等价关系，由此分==类==）。只有一个类的链称为==不可约==的。
+周期：$d(i)=\gcd\{n\ge1:p_{ii}^{(n)}>0\}$，$d(i)=1$称非周期。
+首达概率：$f_{ij}^{(n)}=P\{X_n=j,X_k\ne j,k=1,\ldots,n-1|X_0=i\}$，$f_{ij}=\sum_{n=1}^{\infty}f_{ij}^{(n)}$
+   $f_{ii}=1$：**常返**  （以概率1会回来）；  $f_{ii}<1$：**非常返**（瞬过）。
+   常返时平均回转时间$\mu_i=\sum_nnf_{ii}^{(n)}$：$\mu_i<\infty$正常返，$\mu_i=\infty$零常返。正常返且非周期称为==遍历==。
+**判别法**
+★ $$i\text{常返}\Leftrightarrow\sum_{n=0}^{\infty}p_{ii}^{(n)}=\infty;\quad i\text{非常返}\Leftrightarrow\sum_{n=0}^{\infty}p_{ii}^{(n)}=\frac{1}{1-f_{ii}}<\infty$$ 框
+① 常返性、周期、正/零常返都是~=类性质=~（同一类的状态相同）；② 有限状态链至少有一个常返态，不可能有零常返态；③ 不可约有限链全部正常返。
+例4 $S=\{1,2,3,4\}$，对状态分类。
+[图:甲04]
+$$P=\begin{pmatrix}1/2&1/2&0&0\\1/2&1/2&0&0\\1/4&1/4&1/4&1/4\\0&0&0&1\end{pmatrix}$$
+[图完]
+解：画状态转移图可知分3类：$\{1,2\}$互通且出不去 → 正常返（闭集）；$\{3\}$：$f_{33}=\frac14<1$ → 非常返；$\{4\}$：吸收态，$p_{44}=1$。
+例5 （一维随机游动）$p_{i,i+1}=p$，$p_{i,i-1}=q=1-p$。周期为2，
+$$p_{0\,0}^{(2n)}=\binom{2n}{n}p^nq^n\sim\frac{(4pq)^n}{\sqrt{\pi n}}$$ // Stirling公式 $n!\sim n^{n+1/2}e^{-n}\sqrt{2\pi}$
+$p=\frac12$时$4pq=1$，级数发散 ⇒ 常返（零常返）；$p\ne\frac12$时收敛 ⇒ 非常返。二维对称也常返，三维就非常返了。
+## §4.3  极限定理与平稳分布
+**定理**  若$j$为非常返或零常返，则$p_{ij}^{(n)}\to0$；若链不可约且遍历，则对一切$i$
+★ $$\lim_{n\to\infty}p_{ij}^{(n)}=\pi_j=\frac{1}{\mu_j}$$ 框 // 与初始状态$i$无关！
+**平稳分布**  满足$\pi_j=\sum_i\pi_ip_{ij}$，$\sum_j\pi_j=1$，$\pi_j\ge0$，即$\pi=\pi P$。若$X_0\sim\pi$，则所有$X_n\sim\pi$。
+不可约非周期链：存在平稳分布 ⇔ 正常返，此时平稳分布唯一且等于极限分布。
+例6 心情好、一般、差三种状态，求极限分布。
+$$P=\begin{pmatrix}0.5&0.4&0.1\\0.3&0.4&0.3\\0.2&0.3&0.5\end{pmatrix}\ \begin{cases}\pi_1=0.5\pi_1+0.3\pi_2+0.2\pi_3\\\pi_2=0.4\pi_1+0.4\pi_2+0.3\pi_3\\\pi_1+\pi_2+\pi_3=1\end{cases}$$
+解得$\pi_1=\frac{21}{62}$，$\pi_2=\frac{23}{62}$，$\pi_3=\frac{18}{62}$。 （方程有一个多余的，必须用归一化条件代替一个）
+   平均回转时间$\mu_1=1/\pi_1=62/21\approx2.95$。
+注意：周期链（如$P=\begin{pmatrix}0&1\\1&0\end{pmatrix}$）有平稳分布$(\frac12,\frac12)$，但$P^n$没有极限！
+**双随机矩阵**  若$P$的每列和也为1，且有$N$个状态、不可约，则$\pi_j=\frac1N$（直接代入$\pi=\pi P$验证）。
+例7 反复掷骰子，$S_n$为前$n$次点数和，求$S_n$能被7整除的长期比例。
+解：令$X_n$为$S_n$除以7的余数，则从任一状态等概率（$\frac16$）地转到其余6个状态，$P$是双随机的，所以比例为$\frac17$。 （和直接想象的一样，但这里是严格的）
+## §4.4  赌徒输光问题
+每局赢1元概率$p$，输1元概率$q=1-p$，从$i$元开始，到0或$N$停止。设$P_i$为先到$N$的概率，对第一局取条件：$P_i=pP_{i+1}+qP_{i-1}$，因$p+q=1$，
+$$P_{i+1}-P_i=\frac qp(P_i-P_{i-1})=\cdots=\left(\frac qp\right)^iP_1$$ // 用到$P_0=0$
+累加并代入$P_N=1$得
+★ $$P_i=\begin{cases}\frac{1-(q/p)^i}{1-(q/p)^N},&p\ne1/2\\i/N,&p=1/2\end{cases}$$ 框 // $N\to\infty$：$p\le\frac12$时必输光
+例8 $p=0.6,i=5,N=15$：$P_5=\frac{1-(2/3)^5}{1-(2/3)^{15}}\approx0.87$。
+**平均赌多少局**  设$D_i$为从$i$元开始到结束的平均局数，对第一局取条件：
+$$D_i=1+pD_{i+1}+qD_{i-1},\quad D_0=D_N=0$$
+$p=\frac12$时解得$D_i=i(N-i)$；$p\ne\frac12$时
+$$D_i=\frac{i}{q-p}-\frac{N}{q-p}\cdot\frac{1-(q/p)^i}{1-(q/p)^N}$$
+   代入上例$p=0.6,i=5,N=15$：$D_5=-25+75\times0.870\approx40.3$局。若$p=\frac12$则为$5\times10=50$局。
+## §4.5  分支过程
+$X_0=1$，每个个体独立产生$j$个后代的概率为$P_j$，$X_n$为第$n$代个体数：$X_n=\sum_{i=1}^{X_{n-1}}Z_i$。设$\mu=\sum_jjP_j$，则$E[X_n]=\mu E[X_{n-1}]=\cdots=\mu^n$。
+灭绝概率$\pi_0=P\{\text{最终灭绝}|X_0=1\}$，对第一代个数取条件：
+★ $$\pi_0=\sum_{j=0}^{\infty}\pi_0^jP_j$$ 框 // $\pi_0$是方程的最小正根
+设$P_0>0$且$P_0+P_1<1$，则$\pi_0=1\Leftrightarrow\mu\le1$。
+例9 $P_0=\frac14,P_1=\frac14,P_2=\frac12$：$\mu=\frac54>1$，$\pi_0=\frac14+\frac14\pi_0+\frac12\pi_0^2$，即$2\pi_0^2-3\pi_0+1=0$，根为~~$\pi_0=1$~~$\frac12$和1，取最小的，$\pi_0=\frac12$。
+## §4.6  时间可逆的马尔可夫链
+设平稳的遍历链$\{X_n\}$，把时间倒过来看仍是马尔可夫链，转移概率为
+$$q_{ij}=P\{X_m=j|X_{m+1}=i\}=\frac{\pi_jp_{ji}}{\pi_i}$$
+★ 若$q_{ij}=p_{ij}$对一切$i,j$成立，称链是==时间可逆==的，等价于==细致平衡条件==
+$$\pi_ip_{ij}=\pi_jp_{ji}$$ 框
+**定理**  若能找到$x_i\ge0,\sum_ix_i=1$满足$x_ip_{ij}=x_jp_{ji}$，则链可逆且$\pi_i=x_i$。
+证：对$i$求和，$\sum_ix_ip_{ij}=x_j\sum_ip_{ji}=x_j$，即$x=xP$，由唯一性得证。
+例10 （加权图上的随机游动）边$(i,j)$的权为$w_{ij}=w_{ji}$，$p_{ij}=w_{ij}/\sum_kw_{ik}$，则$\pi_i=\frac{\sum_jw_{ij}}{\sum_i\sum_jw_{ij}}$。
+[图:甲05]
+   如右图三个点，$w_{12}=1,w_{13}=2,w_{23}=3$，各点权之和为3,4,5，总和12，所以
+$$\pi=\left(\frac14,\frac13,\frac{5}{12}\right)$$
+[图完]
+
+# 第五章  连续时间马尔可夫链
+## §5.1  定义与转移速率
+**定义**  $\{X(t),t\ge0\}$取值于可数集，对一切$s,t\ge0$，
+$$P\{X(t+s)=j|X(s)=i,X(u)=x(u),0\le u<s\}=P\{X(t+s)=j|X(s)=i\}$$
+时齐时记$p_{ij}(t)=P\{X(t+s)=j|X(s)=i\}$。在状态$i$停留时间$\tau_i$满足无记忆性，所以==停留时间服从指数分布==，参数记为$q_i$。
+等价描述：① 在$i$停留指数$(q_i)$时间；② 离开时以概率$P_{ij}$转到$j$，$P_{ii}=0$，且与停留时间独立。
+**转移速率**  $q_{ij}=\lim_{h\to0}\frac{p_{ij}(h)}{h}\ (i\ne j)$，$q_i=\lim_{h\to0}\frac{1-p_{ii}(h)}{h}$，且$q_{ij}=q_iP_{ij}$。
+★ $$Q=\begin{pmatrix}-q_0&q_{01}&q_{02}&\cdots\\q_{10}&-q_1&q_{12}&\cdots\\\cdots&\cdots&\cdots&\cdots\end{pmatrix}$$ // 每行和为0（保守），对角元为负
+**Kolmogorov方程**  由C-K方程$P(t+s)=P(t)P(s)$，对$s$或$t$求导：
+$$\text{向后：}P'(t)=QP(t),\quad\text{向前：}P'(t)=P(t)Q$$ 框
+记法：~~向前~~向后方程$Q$在前面，向前方程$Q$在后面。有限状态时解为$P(t)=e^{Qt}$。
+例1 机器正常工作时间为指数$(\lambda)$，维修时间为指数$(\mu)$。0：工作，1：维修，求$p_{0\,0}(t)$。
+解：$Q=\begin{pmatrix}-\lambda&\lambda\\\mu&-\mu\end{pmatrix}$，向前方程
+$$p_{0\,0}'(t)=-\lambda p_{0\,0}(t)+\mu p_{01}(t)=-(\lambda+\mu)p_{0\,0}(t)+\mu$$ // $p_{01}=1-p_{0\,0}$
+由$p_{0\,0}(0)=1$解得
+$$p_{0\,0}(t)=\frac{\mu}{\lambda+\mu}+\frac{\lambda}{\lambda+\mu}e^{-(\lambda+\mu)t}\to\frac{\mu}{\lambda+\mu}\ (t\to\infty)$$
+## §5.2  生灭过程
+[图:甲06]
+状态$n$时，“生”的速率$\lambda_n$，“灭”的速率$\mu_n$（$\mu_0=0$）。达到平稳时“流出=流入”，对割$\{0,\ldots,n-1\}|\{n,\ldots\}$：$\lambda_{n-1}P_{n-1}=\mu_nP_n$，
+★ $$P_n=\frac{\lambda_0\lambda_1\cdots\lambda_{n-1}}{\mu_1\mu_2\cdots\mu_n}P_0,\quad P_0=\left(1+\sum_{n=1}^{\infty}\frac{\lambda_0\cdots\lambda_{n-1}}{\mu_1\cdots\mu_n}\right)^{-1}$$ 框
+极限分布存在的条件：上面的级数收敛。
+特例：$\lambda_n=\lambda,\mu_n=0$泊松过程；$\lambda_n=n\lambda,\mu_n=0$ Yule过程（纯生）。
+例2 （有迁入的线性增长）$\lambda_n=n\lambda+\theta$，$\mu_n=n\mu$，$X(0)=i$，求$M(t)=E[X(t)]$。
+解：在$(t,t+h)$内，以概率$[X(t)\lambda+\theta]h$加1，以概率$X(t)\mu h$减1，取期望并令$h\to0$：
+$$\frac{dM(t)}{dt}=(\lambda-\mu)M(t)+\theta\Rightarrow M(t)=\left(\frac{\theta}{\lambda-\mu}+i\right)e^{(\lambda-\mu)t}-\frac{\theta}{\lambda-\mu}$$ // $\lambda\ne\mu$
+   $\lambda=\mu$时$M(t)=\theta t+i$。当$\lambda<\mu$时$M(t)\to\frac{\theta}{\mu-\lambda}$。
+例3 （机器维修）2台机器，1个修理工，每台工作时间为均值10天的指数分布，修理时间均值8天。设状态为坏的台数，则$\lambda_0=\frac{2}{10},\lambda_1=\frac{1}{10}$，$\mu_1=\mu_2=\frac18$，
+$$P_1=1.6P_0,\ P_2=0.8P_1=1.28P_0\Rightarrow P_0=\frac{1}{3.88}\approx0.258$$
+   平均坏的台数$P_1+2P_2=\frac{4.16}{3.88}\approx1.07$，修理工忙的概率$1-P_0\approx0.742$。
+## §5.3  排队论初步：M/M/1
+到达为泊松过程$(\lambda)$，服务时间为指数$(\mu)$，1个服务台。$\lambda_n=\lambda,\mu_n=\mu$，令$\rho=\lambda/\mu<1$，
+$$P_n=(1-\rho)\rho^n,\quad n=0,1,2,\ldots$$ 框
+$$L=\sum_{n=0}^{\infty}nP_n=\frac{\rho}{1-\rho}=\frac{\lambda}{\mu-\lambda},\quad W=\frac{1}{\mu-\lambda}$$
+$$W_q=W-\frac1\mu=\frac{\lambda}{\mu(\mu-\lambda)},\quad L_q=\lambda W_q=\frac{\lambda^2}{\mu(\mu-\lambda)}$$
+**Little公式**  $L=\lambda W$，$L_q=\lambda W_q$（很一般的系统都成立）。
+例4 $\lambda=10$人/小时，$\mu=15$人/小时：$\rho=\frac23$，$L=2$人，$W=\frac15$小时=12分钟，$W_q=\frac{2}{15}$小时=8分钟，$L_q=\frac43$人。
+**有限容量 M/M/1/K**  系统最多容纳$K$人，满了则离去：$P_n=\frac{(1-\rho)\rho^n}{1-\rho^{K+1}},\ n=0,\ldots,K$（$\rho\ne1$）。损失的顾客比例为$P_K$，实际进入速率$\lambda(1-P_K)$。
+**多服务台 M/M/s**  $\lambda_n=\lambda$，$\mu_n=\min(n,s)\mu$，平稳条件$\lambda<s\mu$。$s=2$时令$\rho=\frac{\lambda}{2\mu}$，有
+$$P_0=\frac{1-\rho}{1+\rho},\quad P_n=2\rho^nP_0\ (n\ge1),\quad L=\frac{2\rho}{1-\rho^2}$$ 框
+例5 $\lambda=10$人/小时，比较：(甲) 1个服务台$\mu=15$；(乙) 2个服务台，每个$\mu=7.5$。
+解：甲$L=2$，$W=12$分钟。乙$\rho=\frac23$，$L=\frac{4/3}{5/9}=2.4$，$W=0.24$小时=14.4分钟。
+   所以一个快的比两个慢的好；但排队等待人数甲$L_q=\frac43$，乙$L_q=2.4-\frac43\approx1.07$，乙反而少。
+## §5.4  极限概率与嵌入链
+不可约、正常返时$P_j=\lim_{t\to\infty}p_{ij}(t)$存在，由向前方程令$p_{ij}'(t)\to0$得平衡方程
+★ $$q_jP_j=\sum_{i\ne j}P_iq_{ij},\quad\sum_jP_j=1$$ 框 // 离开$j$的速率=进入$j$的速率
+只看跳转的顺序，得到离散的==嵌入链==，转移概率$P_{ij}=q_{ij}/q_i$。设其平稳分布为$\pi_i$，则
+$$P_i=\frac{\pi_i/q_i}{\sum_j\pi_j/q_j}$$ // 按平均停留时间加权
+例6 机器平均工作10天后损坏，以概率0.7为小故障（平均修1天），以概率0.3为大故障（平均修5天），求长期处于工作状态的概率。
+解：状态0工作，1小故障，2大故障。嵌入链$\pi=(0.5,0.35,0.15)$，停留时间10,1,5天，
+$$P_0=\frac{0.5\times10}{0.5\times10+0.35\times1+0.15\times5}=\frac{5}{6.1}\approx0.820$$
